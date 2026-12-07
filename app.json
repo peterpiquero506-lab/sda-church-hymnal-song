@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "SDA CHURCH HYMNAL SONG",
+    "slug": "sda-church-hymnal-song",
+    "scheme": "sdahymnal",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "backgroundColor": "#101010"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.petersdahymnal.app"
+    },
+    "android": {
+      "package": "com.petersdahymnal.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#101010"
+      }
+    },
+    "plugins": [
+      "expo-router"
+    ]
+  }
+}
