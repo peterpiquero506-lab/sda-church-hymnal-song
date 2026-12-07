@@ -21,6 +21,9 @@
     },
     "plugins": [
       "expo-router"
-    ]
+    ],
+        "experiments": {
+      "baseUrl": "/sda-church-hymnal-song"
+    }
   }
 }
