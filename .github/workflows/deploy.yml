@@ -19,7 +19,7 @@ jobs:
         with:
           node-version: 20
       - run: npm install
-      - run: npx expo install react-native-web react-dom @expo/metro-runtime expo-asset
+      - run: npx expo install react-native-web react-dom @expo/metro-runtime expo-asset query-string
       - run: npx expo export --platform web
       - uses: actions/upload-pages-artifact@v3
         with:
