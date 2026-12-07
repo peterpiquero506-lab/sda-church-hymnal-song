@@ -20,7 +20,7 @@ jobs:
           node-version: 20
       - run: npm install
       - run: npx expo install react-native-web react-dom @expo/metro-runtime expo-asset query-string @opentelemetry/api  
-      - run: npx expo export --platform web
+      - run: npx expo export --platform web --base-url /sda-church-hymnal-song/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
