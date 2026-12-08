@@ -56,5 +56,5 @@ export default function Admin() {
         </View>)}
         {button('LOG OUT',async()=>{await supabase?.auth.signOut();setSession(null)},true)}
       </>}
-    </ScrollView> </SafeAreaView>;
+   </ScrollView> </View>;
 }
