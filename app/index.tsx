@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, SafeAreaView, ScrollView, Text, TextInput, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import Admin from './admin';
 import { supabase } from '../lib/supabase';
 
 type Hymn = { id: string; title: string; lyrics: string; };
@@ -13,7 +13,7 @@ export default function Home() {
   const [selected, setSelected] = useState<Hymn | null>(null);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [onlyFav, setOnlyFav] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [showAdmin, setShowAdmin] = useState(false);
 
   async function loadHymns() {
     if (!supabase) { setLoading(false); return; }
@@ -61,7 +61,7 @@ export default function Home() {
         </Pressable>
       } />}
     </>}
-    <Pressable onPress={() => router.push('/admin')} style={{ alignSelf: 'center', padding: 12, marginTop: 8 }}>
+    <Pressable onPress={() => setShowAdmin(true)}>
       <Text style={{ color: '#77653C', fontSize: 12 }}>ADMIN ACCESS</Text>
     </Pressable>
   </SafeAreaView>;
