@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, Pressable, SafeAreaView, ScrollView, Text, TextInput, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { supabase } from '../lib/supabase';
 const gold = '#D9B65C', cream = '#F1E8D0', muted = '#B9A36D', panel = '#201D17';
 export default function Admin() {
@@ -34,7 +34,7 @@ export default function Admin() {
   }
   const field = { backgroundColor: panel, color: cream, borderColor: '#80652D', borderWidth: 1, borderRadius: 10, padding: 13, marginBottom: 12 } as const;
   const button = (label:string,fn:()=>void,outline=false) => <Pressable onPress={fn} style={{backgroundColor:outline?'transparent':gold,borderWidth:outline?1:0,borderColor:gold,padding:14,borderRadius:11,alignItems:'center',marginBottom:10}}><Text style={{color:outline?gold:'#101010',fontWeight:'800'}}>{label}</Text></Pressable>;
-  return <SafeAreaView style={{flex:1,backgroundColor:'#101010',padding:18}}>
+  return <View style={{flex:1,backgroundColor:'#101010',padding:18}}>
     <ScrollView>
       <Text style={{color:gold,fontSize:22,fontWeight:'900',marginBottom:5}}>ADMIN DASHBOARD</Text>
       <Text style={{color:muted,marginBottom:22}}>SDA CHURCH HYMNAL SONG</Text>
@@ -56,6 +56,5 @@ export default function Admin() {
         </View>)}
         {button('LOG OUT',async()=>{await supabase?.auth.signOut();setSession(null)},true)}
       </>}
-    </ScrollView>
-  </SafeAreaView>;
+    </ScrollView> </SafeAreaView>;
 }
