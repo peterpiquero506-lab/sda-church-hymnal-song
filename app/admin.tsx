@@ -96,7 +96,7 @@ export default function Admin() {
     if (!supabase) {
       return;
     }
-    if (newPassword.length < 😎 {
+        if (newPassword.length <= 7) {
       showError('Masyadong maikli. Minimum 8 characters.');
       return;
     }
