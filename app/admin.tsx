@@ -11,6 +11,7 @@ export default function Admin() {
   const [title, setTitle] = useState('');
   const [lyrics, setLyrics] = useState('');
   const [hymns, setHymns] = useState<any[]>([]);
+  const [message, setMessage] = useState('');
 
   useEffect(() => {
     if (!supabase) return;
@@ -20,18 +21,20 @@ export default function Admin() {
   }, []);
 
   async function login() {
-    if (!supabase) return Alert.alert('Setup required', 'I-configure muna ang Supabase.');
+    if (!supabase) { setMessage('Hindi pa naka-setup ang Supabase keys.'); return; }
     const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) Alert.alert('Login failed', error.message);
+    if (error) setMessage('Login failed: ' + error.message);
+    else setMessage('');
     setPassword('');
   }
 
   async function forgotPassword() {
-    if (!supabase) return Alert.alert('Setup required', 'I-configure muna ang Supabase.');
-    if (!email) return Alert.alert('Lagay mo muna email mo', 'I-type mo muna yung admin email mo sa taas.');
+    if (!supabase) { setMessage('Hindi pa naka-setup ang Supabase keys. I-setup muna sa GitHub Secrets.'); return; }
+    if (!email) { setMessage('I-type mo muna yung admin email mo sa taas, tapos pindutin mo ulit.'); return; }
+    setMessage('Nagse-send... check mo email mo maya-maya.');
     const { error } = await supabase.auth.resetPasswordForEmail(email);
-    if (error) Alert.alert('Hindi ma-send', error.message);
-    else Alert.alert('Na-send na!', 'Check mo yung email mo, may reset link dun.');
+    if (error) setMessage('Hindi ma-send: ' + error.message);
+    else setMessage('Na-send na! Check mo yung email mo, may reset link dun.');
   }
 
   async function load() {
@@ -47,45 +50,4 @@ export default function Admin() {
     if (!supabase || !title.trim() || !lyrics.trim()) return;
     const { error } = await supabase.from('hymns').insert({ title: title.trim(), lyrics });
     if (error) Alert.alert('Hindi na-save', error.message);
-    else { setTitle(''); setLyrics(''); load(); Alert.alert('Saved', 'Naidagdag ang hymn.'); }
-  }
-
-  async function remove(id: string) {
-    if (!supabase) return;
-    const { error } = await supabase.from('hymns').delete().eq('id', id);
-    if (error) Alert.alert('Hindi nabura', error.message);
-    else load();
-  }
-
-  const field = { backgroundColor: panel, color: cream, borderColor: '#80652D', borderWidth: 1, borderRadius: 10, padding: 13, marginBottom: 12 } as const;
-
-  const button = (label: string, fn: () => void, outline = false) => <Pressable onPress={fn} style={{ backgroundColor: outline ? 'transparent' : gold, borderWidth: outline ? 1 : 0, borderColor: gold, padding: 14, borderRadius: 11, alignItems: 'center', marginBottom: 10 }}><Text style={{ color: outline ? gold : '#101010', fontWeight: '800' }}>{label}</Text></Pressable>;
-
-  return <View style={{ flex: 1, backgroundColor: '#101010', padding: 18 }}>
-    <ScrollView>
-      <Text style={{ color: gold, fontSize: 22, fontWeight: '900', marginBottom: 5 }}>ADMIN DASHBOARD</Text>
-      <Text style={{ color: muted, marginBottom: 22 }}>SDA CHURCH HYMNAL SONG</Text>
-      {!session ? <>
-        <Text style={{ color: cream, fontWeight: '700', marginBottom: 10 }}>Admin Login</Text>
-        <TextInput value={email} onChangeText={setEmail} placeholder="Admin email" placeholderTextColor={muted} autoCapitalize="none" keyboardType="email-address" style={field} />
-        <TextInput value={password} onChangeText={setPassword} placeholder="Password" placeholderTextColor={muted} secureTextEntry style={field} />
-        {button('LOGIN', login)}
-        <Pressable onPress={forgotPassword} style={{ alignItems: 'center', padding: 12 }}>
-          <Text style={{ color: gold }}>Forgot Password?</Text>
-        </Pressable>
-        <Text style={{ color: muted, fontSize: 12 }}>Admin account lang ang puwedeng mag-manage ng hymns. Huwag ilagay ang password sa app source code.</Text>
-      </> : <>
-        <Text style={{ color: cream, fontSize: 18, fontWeight: '800', marginBottom: 12 }}>Add New Hymn</Text>
-        <TextInput value={title} onChangeText={setTitle} placeholder="Hymn title" placeholderTextColor={muted} style={field} />
-        <TextInput value={lyrics} onChangeText={setLyrics} placeholder="Ilagay ang lyrics..." placeholderTextColor={muted} multiline numberOfLines={9} textAlignVertical="top" style={[field, { minHeight: 180 }]} />
-        {button('＋ SAVE HYMN', add)}
-        <Text style={{ color: gold, fontWeight: '800', fontSize: 18, marginVertical: 12 }}>Manage Hymns</Text>
-        {hymns.map(h => <View key={h.id} style={{ backgroundColor: panel, padding: 13, borderRadius: 10, marginBottom: 8 }}>
-          <Text style={{ color: cream, fontWeight: '700', marginBottom: 9 }}>{h.title}</Text>
-          {button('DELETE', () => remove(h.id), true)}
-        </View>)}
-        {button('LOG OUT', async () => { await supabase?.auth.signOut(); setSession(null) }, true)}
-      </>}
-    </ScrollView>
-  </View>;
-}
+    else { setTitle
