@@ -43,6 +43,9 @@ export default function Admin() {
         <TextInput value={email} onChangeText={setEmail} placeholder="Admin email" placeholderTextColor={muted} autoCapitalize="none" keyboardType="email-address" style={field}/>
         <TextInput value={password} onChangeText={setPassword} placeholder="Password" placeholderTextColor={muted} secureTextEntry style={field}/>
         {button('LOGIN',login)}
+        <Pressable onPress={forgotPassword} style={{ alignItems: 'center', padding: 12 }}>
+  <Text style={{ color: gold }}>Forgot Password?</Text>
+</Pressable>
         <Text style={{color:muted,fontSize:12}}>Admin account lang ang puwedeng mag-manage ng hymns. Huwag ilagay ang password sa app source code.</Text>
       </> : <>
         <Text style={{color:cream,fontSize:18,fontWeight:'800',marginBottom:12}}>Add New Hymn</Text>
