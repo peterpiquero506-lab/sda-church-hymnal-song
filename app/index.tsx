@@ -6,8 +6,7 @@ import { supabase } from '../lib/supabase';
 type Hymn = { id: string; title: string; lyrics: string; };
 const gold = '#D9B65C', cream = '#F1E8D0', muted = '#B9A36D', panel = '#201D17';
 
-export default function Home() {
-  const router = useRouter();
+export default function Home()
   const [hymns, setHymns] = useState<Hymn[]>([]);
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<Hymn | null>(null);
