@@ -1,43 +1,92 @@
-# SDA CHURCH HYMNAL SONG
+import { useEffect, useState } from 'react';
+import { View, Text, TextInput, TouchableOpacity, FlatList, StyleSheet, Alert } from 'react-native';
+import { supabase } from './supabaseClient';
 
-Black & Gold cross-platform starter app for Android and iPhone, built with Expo React Native and Supabase.
+export default function App() {
+  const [hymns, setHymns] = useState([]);
+  const [search, setSearch] = useState('');
+  const [favorites, setFavorites] = useState([]);
+  const [showFav, setShowFav] = useState(false);
 
-## Included
-- Public hymn library: no user login
-- Search hymn titles and lyrics
-- Read and select/copy lyrics
-- Favorites held locally on the device in this starter (not synced between devices yet)
-- Admin-only login screen
-- Admin can add and delete hymns
-- Database row-level security (RLS) protects writes on the server
+  useEffect(() => {
+    loadHymns();
+  }, []);
 
-## Important security notes
-- The admin email provided for setup is `peter.piquero@icloud.com`.
-- Do not put an admin password, Supabase service-role key, or any secret in the app source or `.env` file.
-- Create the admin user in Supabase Auth using the email above and a new private password. Do not reuse a password shared in chat.
-- Then assign `app_metadata.role = admin` to that user using a trusted server-side Supabase Admin API / dashboard-supported user metadata workflow. Never let the mobile app set its own admin role.
-- Enable email confirmation or another suitable account verification method.
-- The SQL policies rely on the signed JWT `app_metadata.role` claim.
+  async function loadHymns() {
+    const { data } = await supabase
+      .from('hymns')
+      .select('*')
+      .order('number', { ascending: true });
+    if (data) setHymns(data);
+  }
 
-## Setup
-1. Install Node.js 20+.
-2. Create a Supabase project.
-3. In Supabase SQL Editor, run `supabase/schema.sql`.
-4. In the project root, copy `.env.example` to `.env` and fill in the Supabase Project URL and anon/public key.
-5. Install dependencies: `npm install`.
-6. Start Expo: `npx expo start`.
-7. Scan the QR code with Expo Go to test on a phone.
+  // SEARCH - NUMBER, TITLE, LYRICS TANAN!
+  const filtered = hymns.filter((h) => {
+    const q = search.toLowerCase().trim();
+    if (!q) return true;
+    return (
+      h.title?.toLowerCase().includes(q) ||
+      h.lyrics?.toLowerCase().includes(q) ||
+      String(h.number).includes(q)
+    );
+  });
 
-## Build installable apps
-For production Android APK/AAB and iOS builds, configure an Expo EAS account and run:
-- `npx eas-cli build:configure`
-- `npx eas-cli build --platform android`
-- `npx eas-cli build --platform ios`
+  const listToShow = showFav ? filtered.filter(h => favorites.includes(h.id)) : filtered;
 
-An iOS App Store/TestFlight build generally requires an Apple Developer account. Android APK distribution can be tested outside the Play Store; Play Store release requires a developer account and store compliance.
+  return (
+    <View style={styles.container}>
+      <Text style={styles.logo}>📖 SDA CHURCH</Text>
+      <Text style={styles.logo2}>HYMNAL SONG</Text>
+      <Text style={styles.sub}>BLACK & GOLD EDITION</Text>
 
-## Current starter limitations
-- This is the source project, not a compiled APK or IPA.
-- Admin editing of existing hymn entries and synced favorites are not yet implemented.
-- Add a real admin role to the Supabase Auth user before admin writes will work.
-- No hymnal lyrics are bundled. Add only lyrics you have permission to use or that are public domain / otherwise authorized.
+      {/* SEARCH BAR - PWEDE NA NUMBER! */}
+      <TextInput
+        style={styles.search}
+        placeholder="Search hymn number, title or lyrics... ex: 6"
+        placeholderTextColor="#c9a86a"
+        value={search}
+        onChangeText={setSearch}
+      />
+
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+        <TouchableOpacity style={[styles.btn, !showFav && styles.btnActive]} onPress={() => setShowFav(false)}>
+          <Text style={styles.btnText}>ALL HYMNS</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={[styles.btn, showFav && styles.btnActive]} onPress={() => setShowFav(true)}>
+          <Text style={styles.btnText}>♡ FAVORITES</Text>
+        </TouchableOpacity>
+      </View>
+
+      <Text style={styles.section}>HYMN COLLECTION</Text>
+
+      <FlatList
+        data={listToShow}
+        keyExtractor={(item) => String(item.id)}
+        renderItem={({ item }) => (
+          <TouchableOpacity style={styles.card} onPress={() => Alert.alert(`#${item.number} - ${item.title}`, item.lyrics)}>
+            {/* TITLE + NUMBER NA GYUD NI BOSS! */}
+            <Text style={styles.title}>#{item.number} - {item.title}</Text>
+            <Text style={styles.preview} numberOfLines={1}>{item.lyrics?.substring(0, 60)}...</Text>
+          </TouchableOpacity>
+        )}
+      />
+      <Text style={styles.admin}>ADMIN ACCESS</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '#000', padding: 16, paddingTop: 50 },
+  logo: { color: '#d4af37', fontSize: 28, fontWeight: 'bold', textAlign: 'center' },
+  logo2: { color: '#d4af37', fontSize: 28, fontWeight: 'bold', textAlign: 'center' },
+  sub: { color: '#c9a86a', textAlign: 'center', letterSpacing: 3, marginBottom: 15 },
+  search: { backgroundColor: '#1a1a1a', color: '#fff', borderColor: '#d4af37', borderWidth: 1, borderRadius: 12, padding: 12, marginBottom: 12 },
+  btn: { flex: 1, borderColor: '#d4af37', borderWidth: 1, padding: 12, borderRadius: 12, alignItems: 'center' },
+  btnActive: { backgroundColor: '#d4af37' },
+  btnText: { color: '#000', fontWeight: 'bold' },
+  section: { color: '#d4af37', fontSize: 20, fontWeight: 'bold', marginVertical: 12 },
+  card: { backgroundColor: '#1a1a1a', padding: 14, borderRadius: 12, marginBottom: 10 },
+  title: { color: '#fff', fontSize: 18, fontWeight: 'bold' },
+  preview: { color: '#c9a86a', marginTop: 4 },
+  admin: { color: '#666', textAlign: 'center', padding: 15 },
+});
