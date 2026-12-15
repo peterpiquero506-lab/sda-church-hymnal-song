@@ -16,6 +16,7 @@ h2{color:#d4af37}
 .card p{color:#c9a86a;margin:4px 0 0}
 button{background:#d4af37;color:#000;border:none;padding:12px;border-radius:12px;font-weight:bold;width:100%;margin-bottom:10px}
 .adminBox{border:1px solid #d4af37;border-radius:12px;padding:14px;margin-top:20px;display:none}
+.adminLink{color:#555;text-align:center;font-size:12px;padding:40px 0 20px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -25,10 +26,21 @@ button{background:#d4af37;color:#000;border:none;padding:12px;border-radius:12px
 <h2>HYMN COLLECTION</h2>
 <div id="list">Loading...</div>
 
-<!-- ADMIN - NIBALIK NA BOSS! -->
-<button onclick="document.getElementById('admin').style.display='block'">🔐 ADMIN ACCESS</button>
+<div style="height:80px"></div>
+<!-- ADMIN - PINAKA-UBOS, GAMAY, GREY LANG -->
+<div class="adminLink" onclick="document.getElementById('admin').style.display='block'">ADMIN ACCESS</div>
 
 <div id="admin" class="adminBox">
+<!-- PASSWORD UNA -->
+<div id="loginBox">
+<h2>🔐 ADMIN LOGIN</h2>
+<input id="a_pass" type="password" placeholder="Enter Admin Password">
+<button onclick="checkPass()">UNLOCK</button>
+<p id="loginMsg" style="color:#ff6666"></p>
+</div>
+
+<!-- ADD HYMN - TAGO, MO-GAWAS RA KUNG SAKTO PASSWORD -->
+<div id="addBox" style="display:none">
 <h2>ADMIN - ADD HYMN</h2>
 <input id="a_number" type="number" placeholder="Number - ex: 6">
 <input id="a_title" placeholder="Title - ex: Simbahon Nato">
@@ -36,8 +48,11 @@ button{background:#d4af37;color:#000;border:none;padding:12px;border-radius:12px
 <button onclick="addHymn()">+ ADD HYMN</button>
 <p id="msg" style="color:#c9a86a"></p>
 </div>
+</div>
 
 <script>
+// !!! ILISI LANG NI NGA 3 KA BUTANG BOSS !!!
+const ADMIN_PASSWORD = "sda123";
 const SUPABASE_URL = "https://xlchqhhltaylyktiaypa.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ud7EgW48Ksl2Bb6LS5JilA_kRmPsn7W";
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -53,6 +68,14 @@ function render(){
     const titleText = h.number ? `#${h.number} - ${h.title}` : `${h.title}`;
     return `<div class="card" onclick="alert('${titleText}\\n\\n'+${JSON.stringify(h.lyrics)})"><b>${titleText}</b><p>${(h.lyrics||'').substring(0,60)}...</p></div>`
   }).join('')||'<p>Walay nakita.</p>';
+}
+function checkPass(){
+  if(document.getElementById('a_pass').value === ADMIN_PASSWORD){
+    document.getElementById('loginBox').style.display='none';
+    document.getElementById('addBox').style.display='block';
+  } else {
+    document.getElementById('loginMsg').innerText='Sayop nga password boss!';
+  }
 }
 async function addHymn(){
   const number = parseInt(document.getElementById('a_number').value);
