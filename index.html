@@ -1,43 +1,111 @@
-# SDA CHURCH HYMNAL SONG
-
-Black & Gold cross-platform starter app for Android and iPhone, built with Expo React Native and Supabase.
-
-## Included
-- Public hymn library: no user login
-- Search hymn titles and lyrics
-- Read and select/copy lyrics
-- Favorites held locally on the device in this starter (not synced between devices yet)
-- Admin-only login screen
-- Admin can add and delete hymns
-- Database row-level security (RLS) protects writes on the server
-
-## Important security notes
-- The admin email provided for setup is `peter.piquero@icloud.com`.
-- Do not put an admin password, Supabase service-role key, or any secret in the app source or `.env` file.
-- Create the admin user in Supabase Auth using the email above and a new private password. Do not reuse a password shared in chat.
-- Then assign `app_metadata.role = admin` to that user using a trusted server-side Supabase Admin API / dashboard-supported user metadata workflow. Never let the mobile app set its own admin role.
-- Enable email confirmation or another suitable account verification method.
-- The SQL policies rely on the signed JWT `app_metadata.role` claim.
-
-## Setup
-1. Install Node.js 20+.
-2. Create a Supabase project.
-3. In Supabase SQL Editor, run `supabase/schema.sql`.
-4. In the project root, copy `.env.example` to `.env` and fill in the Supabase Project URL and anon/public key.
-5. Install dependencies: `npm install`.
-6. Start Expo: `npx expo start`.
-7. Scan the QR code with Expo Go to test on a phone.
-
-## Build installable apps
-For production Android APK/AAB and iOS builds, configure an Expo EAS account and run:
-- `npx eas-cli build:configure`
-- `npx eas-cli build --platform android`
-- `npx eas-cli build --platform ios`
-
-An iOS App Store/TestFlight build generally requires an Apple Developer account. Android APK distribution can be tested outside the Play Store; Play Store release requires a developer account and store compliance.
-
-## Current starter limitations
-- This is the source project, not a compiled APK or IPA.
-- Admin editing of existing hymn entries and synced favorites are not yet implemented.
-- Add a real admin role to the Supabase Auth user before admin writes will work.
-- No hymnal lyrics are bundled. Add only lyrics you have permission to use or that are public domain / otherwise authorized.
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SDA Church Hymnal Song</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{background:#000;color:#fff;font-family:Arial;padding:16px;margin:0}
+h1{color:#d4af37;text-align:center;margin:0;font-size:28px}
+.sub{color:#c9a86a;text-align:center;letter-spacing:3px;font-size:12px;margin-bottom:15px}
+input,textarea{width:100%;box-sizing:border-box;background:#1a1a1a;color:#fff;border:1px solid #d4af37;border-radius:12px;padding:12px;margin-bottom:12px}
+h2{color:#d4af37}
+.card{background:#1a1a1a;padding:14px;border-radius:12px;margin-bottom:10px;cursor:pointer}
+.card b{font-size:18px;color:#fff}
+.card p{color:#c9a86a;margin:4px 0 0}
+button{background:#d4af37;color:#000;border:none;padding:12px;border-radius:12px;font-weight:bold;width:100%;margin-bottom:10px}
+.adminBox{border:1px solid #d4af37;border-radius:12px;padding:14px;margin-top:20px;display:none}
+</style>
+</head>
+<body>
+<h1>📖 SDA CHURCH<br>HYMNAL SONG</h1>
+<div class="sub">BLACK & GOLD EDITION</div>
+<input id="search" placeholder="Search hymn number or title... ex: 6" oninput="render()">
+<h2>HYMN COLLECTION</h2>
+<div id="list">Loading...</div>
+<button onclick="document.getElementById('admin').style.display='block'">🔐 ADMIN ACCESS</button>
+<div id="admin" class="adminBox">
+<div id="loginBox">
+<h2>🔐 ADMIN LOGIN</h2>
+<input id="a_email" type="email" placeholder="Email - ex: peter@gmail.com">
+<input id="a_user" placeholder="Username - ex: peter">
+<input id="a_pass" type="password" placeholder="Password">
+<button onclick="doLogin()">LOGIN</button>
+<button style="background:#000;color:#d4af37;border:1px solid #d4af37" onclick="doSignup()">CREATE ACCOUNT</button>
+<div onclick="doForgot()" style="color:#c9a86a;text-align:center;font-size:13px;cursor:pointer;margin-top:5px;text-decoration:underline">Forgot Password?</div>
+<p id="loginMsg" style="color:#ff6666"></p>
+<p id="loginOk" style="color:#7CFC00"></p>
+</div>
+<div id="addBox" style="display:none">
+<h2>Welcome, <span id="who"></span> 👋</h2>
+<h2>ADMIN - ADD HYMN</h2>
+<input id="a_number" type="number" placeholder="Number - ex: 6">
+<input id="a_title" placeholder="Title - ex: Simbahon Nato">
+<textarea id="a_lyrics" rows="6" placeholder="Lyrics..."></textarea>
+<button onclick="addHymn()">+ ADD HYMN</button>
+<button style="background:#000;color:#d4af37;border:1px solid #d4af37" onclick="doLogout()">LOGOUT</button>
+<p id="msg" style="color:#c9a86a"></p>
+</div>
+</div>
+<script>
+const SUPABASE_URL = "https://xlchqhhltaylyktiaypa.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ud7EgW48Ksl2Bb6LS5JilA_kRmPsn7W";
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let hymns=[];
+async function load(){
+  const {data} = await supabaseClient.from('hymns').select('*').order('number',{ascending:true});
+  hymns=data||[]; render();
+}
+function render(){
+  const q=document.getElementById('search').value.toLowerCase().trim();
+  let f=hymns.filter(h=>!q||(h.title||'').toLowerCase().includes(q)||String(h.number||'').includes(q));
+  document.getElementById('list').innerHTML=f.map(h=>{
+    const titleText = h.number ? `#${h.number} - ${h.title}` : `${h.title}`;
+    return `<div class="card" onclick="alert('${titleText}\\n\\n'+${JSON.stringify(h.lyrics)})"><b>${titleText}</b><p>${(h.lyrics||'').substring(0,60)}...</p></div>`
+  }).join('')||'<p>Walay nakita.</p>';
+}
+async function doLogin(){
+  const email=document.getElementById('a_email').value;
+  const password=document.getElementById('a_pass').value;
+  const username=document.getElementById('a_user').value || email;
+  const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+  if(error){ document.getElementById('loginMsg').innerText=error.message; return; }
+  document.getElementById('loginBox').style.display='none';
+  document.getElementById('addBox').style.display='block';
+  document.getElementById('who').innerText=username;
+}
+async function doSignup(){
+  const email=document.getElementById('a_email').value;
+  const password=document.getElementById('a_pass').value;
+  const username=document.getElementById('a_user').value;
+  if(!email||!password){ document.getElementById('loginMsg').innerText='Butangi ug Email ug Password boss!'; return; }
+  const {data,error}=await supabaseClient.auth.signUp({email,password,options:{data:[STRIPPED]
+  if(error){ document.getElementById('loginMsg').innerText=error.message; }
+  else{ document.getElementById('loginOk').innerText='Account created! Check imong email para ma-confirm, unya LOGIN na! ✅'; }
+}
+async function doForgot(){
+  const email=document.getElementById('a_email').value;
+  if(!email){ document.getElementById('loginMsg').innerText='Butangi ug Email una boss!'; return; }
+  const {error}=await supabaseClient.auth.resetPasswordForEmail(email);
+  if(error){ document.getElementById('loginMsg').innerText=error.message; }
+  else{ document.getElementById('loginOk').innerText='Reset link na-send na sa '+email+'! Check imong inbox! 📩'; }
+}
+async function doLogout(){
+  await supabaseClient.auth.signOut();
+  document.getElementById('loginBox').style.display='block';
+  document.getElementById('addBox').style.display='none';
+}
+async function addHymn(){
+  const number = parseInt(document.getElementById('a_number').value);
+  const title = document.getElementById('a_title').value;
+  const lyrics = document.getElementById('a_lyrics').value;
+  if(!title||!lyrics){ document.getElementById('msg').innerText='Butangi ug Title ug Lyrics boss!'; return; }
+  const {error} = await supabaseClient.from('hymns').insert([{number,title,lyrics}]);
+  if(error){ document.getElementById('msg').innerText='Error: '+error.message; }
+  else{ document.getElementById('msg').innerText='Na-add na boss! ✅'; load(); }
+}
+load();
+</script>
+</body>
+</html>
