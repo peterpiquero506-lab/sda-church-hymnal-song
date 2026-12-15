@@ -1,76 +1,56 @@
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SDA Church Hymnal Song</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>
-body{background:#000;color:#fff;font-family:Arial;padding:16px;margin:0}
-h1{color:#d4af37;text-align:center;margin:0;font-size:28px}
-.sub{color:#c9a86a;text-align:center;letter-spacing:3px;font-size:12px;margin-bottom:15px}
-input{width:100%;box-sizing:border-box;background:#1a1a1a;color:#fff;border:1px solid #d4af37;border-radius:12px;padding:12px;margin-bottom:12px}
-.row{display:flex;gap:10px}
-button{flex:1;border:1px solid #d4af37;background:#000;color:#d4af37;padding:12px;border-radius:12px;font-weight:bold}
-button.active{background:#d4af37;color:#000}
-h2{color:#d4af37}
-.card{background:#1a1a1a;padding:14px;border-radius:12px;margin-bottom:10px;cursor:pointer}
-.card b{font-size:18px;color:#fff}
-.card p{color:#c9a86a;margin:4px 0 0}
-.admin{color:#666;text-align:center;padding:20px}
-</style>
-</head>
-<body>
-<h1>📖 SDA CHURCH<br>HYMNAL SONG</h1>
-<div class="sub">BLACK & GOLD EDITION</div>
+import { useEffect, useState } from 'react';
+import { View, Text, TextInput, TouchableOpacity, FlatList, StyleSheet, Alert } from 'react-native';
+import { supabase } from './supabaseClient';
 
-<!-- SEARCH - PWEDE NA NUMBER! -->
-<input id="search" placeholder="Search hymn number, title or lyrics... ex: 6" oninput="render()">
+export default function App() {
+  const [hymns, setHymns] = useState([]);
+  const [search, setSearch] = useState('');
+  const [showFav, setShowFav] = useState(false);
 
-<div class="row">
-<button id="btnAll" class="active" onclick="showFav=false;render()">ALL HYMNS</button>
-<button id="btnFav" onclick="showFav=true;render()">♡ FAVORITES</button>
-</div>
+  useEffect(() => { loadHymns(); }, []);
 
-<h2>HYMN COLLECTION</h2>
-<div id="list"></div>
-<div class="admin">ADMIN ACCESS</div>
+  async function loadHymns() {
+    const { data } = await supabase.from('hymns').select('*').order('number', { ascending: true });
+    if (data) setHymns(data);
+  }
 
-<script>
-// !!! IMPORTANTE: ILISI NI SA IMONG DAAN NGA URL UG KEY !!!
-const SUPABASE_URL = "https://xlchqhhltaylyktiaypa.supabase.co";
-const SUPABASE_KEY = "sb_publishable_ud7EgW48Ksl2Bb6LS5JilA_kRmPsn7W";
-const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-let hymns = [];
-let showFav = false;
-
-async function load(){
-  const { data } = await supabaseClient.from('hymns').select('*').order('number', {ascending:true});
-  hymns = data || [];
-  render();
-}
-
-function render(){
-  const q = document.getElementById('search').value.toLowerCase().trim();
-  document.getElementById('btnAll').className = !showFav ? 'active' : '';
-  document.getElementById('btnFav').className = showFav ? 'active' : '';
-
-  let filtered = hymns.filter(h => {
-    if(!q) return true;
-    return (h.title||'').toLowerCase().includes(q) ||
-           (h.lyrics||'').toLowerCase().includes(q) ||
-           String(h.number||'').includes(q);
+  const filtered = hymns.filter((h) => {
+    const q = search.toLowerCase().trim();
+    if (!q) return true;
+    return h.title?.toLowerCase().includes(q) || h.lyrics?.toLowerCase().includes(q) || String(h.number).includes(q);
   });
 
-  document.getElementById('list').innerHTML = filtered.map(h => `
-    <div class="card" onclick="alert('#${h.number} - ${h.title}\\n\\n${h.lyrics}')">
-      <b>#${h.number} - ${h.title}</b>
-      <p>${(h.lyrics||'').substring(0,60)}...</p>
-    </div>
-  `).join('') || '<p>Walay nakita.</p>';
+  return (
+    <View style={styles.container}>
+      <Text style={styles.logo}>📖 SDA CHURCH</Text>
+      <Text style={styles.logo2}>HYMNAL SONG</Text>
+      <Text style={styles.sub}>BLACK & GOLD EDITION</Text>
+      <TextInput style={styles.search} placeholder="Search hymn number, title or lyrics... ex: 6" placeholderTextColor="#c9a86a" value={search} onChangeText={setSearch} />
+      <Text style={styles.section}>HYMN COLLECTION</Text>
+      <FlatList
+        data={filtered}
+        keyExtractor={(item) => String(item.id)}
+        renderItem={({ item }) => (
+          <TouchableOpacity style={styles.card} onPress={() => Alert.alert(`#${item.number} - ${item.title}`, item.lyrics)}>
+            <Text style={styles.title}>#{item.number} - {item.title}</Text>
+            <Text style={styles.preview} numberOfLines={1}>{item.lyrics?.substring(0, 60)}...</Text>
+          </TouchableOpacity>
+        )}
+      />
+      <Text style={styles.admin}>ADMIN ACCESS</Text>
+    </View>
+  );
 }
-load();
-</script>
-</body>
-</html>
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '#000', padding: 16, paddingTop: 50 },
+  logo: { color: '#d4af37', fontSize: 28, fontWeight: 'bold', textAlign: 'center' },
+  logo2: { color: '#d4af37', fontSize: 28, fontWeight: 'bold', textAlign: 'center' },
+  sub: { color: '#c9a86a', textAlign: 'center', letterSpacing: 3, marginBottom: 15 },
+  search: { backgroundColor: '#1a1a1a', color: '#fff', borderColor: '#d4af37', borderWidth: 1, borderRadius: 12, padding: 12, marginBottom: 12 },
+  section: { color: '#d4af37', fontSize: 20, fontWeight: 'bold', marginVertical: 12 },
+  card: { backgroundColor: '#1a1a1a', padding: 14, borderRadius: 12, marginBottom: 10 },
+  title: { color: '#fff', fontSize: 18, fontWeight: 'bold' },
+  preview: { color: '#c9a86a', marginTop: 4 },
+  admin: { color: '#666', textAlign: 'center', padding: 15 },
+});
