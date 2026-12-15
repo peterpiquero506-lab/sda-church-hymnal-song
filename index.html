@@ -1,163 +1,289 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#000000">
+
 <title>SDA Church Hymnal Song</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-* {
-  box-sizing: border-box;
+*{
+  box-sizing:border-box;
 }
 
-body {
-  background: #000;
-  color: #fff;
-  font-family: Arial, sans-serif;
-  padding: 16px;
-  margin: 0;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
+html,body{
+  margin:0;
+  padding:0;
+  min-height:100%;
+  background:#000;
+  color:#fff;
+  font-family:Arial,sans-serif;
 }
 
-h1 {
-  color: #d4af37;
-  text-align: center;
-  margin: 0;
-  font-size: 28px;
+body{
+  min-height:100vh;
+  min-height:100dvh;
+  padding:20px 16px;
+  display:flex;
+  flex-direction:column;
 }
 
-.sub {
-  color: #c9a86a;
-  text-align: center;
-  letter-spacing: 3px;
-  font-size: 12px;
-  margin-bottom: 25px;
+h1{
+  color:#d4af37;
+  text-align:center;
+  font-size:30px;
+  line-height:1.25;
+  margin:15px 0 5px;
 }
 
-h2 {
-  color: #d4af37;
+.sub{
+  color:#c9a86a;
+  text-align:center;
+  letter-spacing:3px;
+  font-size:13px;
+  margin-bottom:30px;
 }
 
-input, textarea {
-  width: 100%;
-  background: #1a1a1a;
-  color: #fff;
-  border: 1px solid #d4af37;
-  border-radius: 12px;
-  padding: 14px;
-  margin-bottom: 12px;
-  font-size: 16px;
+input,textarea{
+  width:100%;
+  background:#1a1a1a;
+  color:white;
+  border:1.5px solid #d4af37;
+  border-radius:15px;
+  padding:16px;
+  margin-bottom:14px;
+  font-size:16px;
+  outline:none;
 }
 
-.search-row {
-  display: flex;
-  gap: 8px;
-  align-items: stretch;
+input:focus,textarea:focus{
+  border-color:#ffe08a;
 }
 
-.search-row input {
-  flex: 1;
-  min-width: 0;
+.search-row{
+  display:flex;
+  gap:8px;
+  align-items:stretch;
 }
 
-button {
-  background: #d4af37;
-  color: #000;
-  border: none;
-  padding: 14px;
-  border-radius: 12px;
-  font-weight: bold;
-  width: 100%;
-  margin-bottom: 10px;
-  cursor: pointer;
-  font-size: 16px;
+.search-row input{
+  flex:1;
+  min-width:0;
 }
 
-.search-button {
-  width: auto;
-  min-width: 90px;
-  margin-bottom: 12px;
+.search-btn{
+  width:auto;
+  min-width:95px;
+  padding:14px;
+  margin-bottom:14px;
 }
 
-.card {
-  background: #1a1a1a;
-  padding: 18px;
-  border-radius: 18px;
-  margin-bottom: 12px;
-  cursor: pointer;
+h2{
+  color:#d4af37;
 }
 
-.card b {
-  font-size: 20px;
-  color: #fff;
+.collection-title{
+  margin-top:30px;
+  margin-bottom:25px;
+  font-size:25px;
 }
 
-.card p {
-  color: #c9a86a;
-  margin: 8px 0 0;
-  line-height: 1.5;
+#list{
+  flex:1;
+  width:100%;
 }
 
-.delete-button {
-  background: #9b2020;
-  color: #fff;
-  width: auto;
-  padding: 10px 16px;
-  font-size: 14px;
-  margin-top: 15px;
-  margin-bottom: 0;
+.card{
+  background:#1a1a1a;
+  border:1px solid #242424;
+  padding:18px;
+  border-radius:20px;
+  margin-bottom:14px;
+  cursor:pointer;
+  overflow-wrap:anywhere;
 }
 
-.adminBox {
-  border: 1px solid #d4af37;
-  border-radius: 20px;
-  padding: 20px;
-  margin-top: 25px;
-  margin-bottom: 20px;
-  display: none;
+.card:active{
+  border-color:#d4af37;
 }
 
-.forgot {
-  color: #c9a86a;
-  text-align: center;
-  cursor: pointer;
-  margin-top: 12px;
-  text-decoration: underline;
-  padding: 10px;
-  font-size: 16px;
+.card b{
+  font-size:21px;
+  color:#fff;
 }
 
-#list {
-  flex: 1;
+.card p{
+  color:#c9a86a;
+  margin:8px 0 0;
+  font-size:17px;
+  line-height:1.5;
 }
 
-.admin-footer {
-  margin-top: auto;
-  padding: 45px 0 15px;
-  text-align: center;
+button{
+  background:#d4af37;
+  color:#000;
+  border:none;
+  padding:15px;
+  border-radius:14px;
+  font-weight:bold;
+  width:100%;
+  margin-bottom:12px;
+  cursor:pointer;
+  font-size:16px;
 }
 
-.admin-footer button {
-  display: inline-block;
-  width: auto;
-  background: transparent;
-  color: #c9a86a;
-  border: none;
-  font-size: 14px;
-  font-weight: normal;
-  padding: 10px;
-  margin: 0;
+button:active{
+  opacity:.75;
 }
 
-#loginMsg, #loginOk, #msg {
-  overflow-wrap: anywhere;
+.adminBox{
+  border:1.5px solid #d4af37;
+  border-radius:20px;
+  padding:20px;
+  margin-top:30px;
+  margin-bottom:20px;
+  display:none;
 }
 
+.adminBox h2{
+  font-size:23px;
+}
+
+.forgot{
+  color:#c9a86a;
+  text-align:center;
+  cursor:pointer;
+  margin-top:12px;
+  text-decoration:underline;
+  padding:12px;
+}
+
+.admin-footer{
+  margin-top:auto;
+  padding:50px 0 15px;
+  text-align:center;
+}
+
+.admin-footer button{
+  display:inline-block;
+  width:auto;
+  background:transparent;
+  color:#c9a86a;
+  border:none;
+  font-size:14px;
+  font-weight:normal;
+  padding:10px;
+  margin:0;
+}
+
+.delete-btn{
+  width:auto;
+  padding:9px 14px;
+  margin-top:15px;
+  margin-bottom:0;
+  background:#651b1b;
+  color:white;
+  font-size:13px;
+}
+
+/* FULL SCREEN LYRICS */
+
+.lyrics-modal{
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  background:#000;
+  color:white;
+  overflow-y:auto;
+  padding:25px 20px;
+  padding-top:calc(25px + env(safe-area-inset-top));
+  padding-bottom:calc(25px + env(safe-area-inset-bottom));
+}
+
+.lyrics-content{
+  max-width:750px;
+  margin:0 auto;
+}
+
+.lyrics-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:1px solid #d4af37;
+  padding-bottom:15px;
+}
+
+.lyrics-top span{
+  color:#d4af37;
+  font-size:14px;
+  letter-spacing:2px;
+}
+
+.close-btn{
+  width:auto;
+  background:transparent;
+  color:#d4af37;
+  font-size:27px;
+  padding:5px 12px;
+  margin:0;
+}
+
+#lyricsTitle{
+  color:#d4af37;
+  font-size:30px;
+  line-height:1.3;
+  margin-top:35px;
+}
+
+#lyricsNumber{
+  color:#c9a86a;
+  font-size:17px;
+}
+
+#lyricsText{
+  color:#fff;
+  font-size:21px;
+  line-height:1.9;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  margin-top:30px;
+  padding-bottom:40px;
+}
+
+.lyrics-bottom{
+  border-top:1px solid #333;
+  padding-top:15px;
+  color:#c9a86a;
+  text-align:center;
+  font-size:12px;
+  letter-spacing:2px;
+}
+
+/* MOBILE AND TABLET */
+
+@media(min-width:700px){
+  body{
+    max-width:850px;
+    margin:auto;
+  }
+
+  h1{
+    font-size:38px;
+  }
+
+  .card b{
+    font-size:24px;
+  }
+
+  #lyricsText{
+    font-size:24px;
+  }
+}
 </style>
 </head>
 
@@ -176,25 +302,29 @@ BLACK & GOLD EDITION
   <input
     id="search"
     type="search"
-    placeholder="Search hymn title or lyrics..."
+    placeholder="Search hymn number or title..."
     oninput="render()"
   >
 
   <button
-    class="search-button"
+    class="search-btn"
     onclick="render()"
   >
-    SEARCH
+    🔍 SEARCH
   </button>
 
 </div>
 
-<h2>HYMN COLLECTION</h2>
+<h2 class="collection-title">
+HYMN COLLECTION
+</h2>
 
-<div id="list">Loading...</div>
+<div id="list">
+Loading hymns...
+</div>
 
 
-<!-- ADMIN LOGIN PANEL -->
+<!-- ADMIN LOGIN -->
 
 <div id="admin" class="adminBox">
 
@@ -220,12 +350,14 @@ BLACK & GOLD EDITION
       LOGIN
     </button>
 
-    <div class="forgot" onclick="doForgot()">
+    <div
+      class="forgot"
+      onclick="doForgot()"
+    >
       Forgot Password?
     </div>
 
     <p id="loginMsg" style="color:#ff6666"></p>
-
     <p id="loginOk" style="color:#7CFC00"></p>
 
   </div>
@@ -235,30 +367,37 @@ BLACK & GOLD EDITION
 
   <div id="addBox" style="display:none">
 
-    <h2>Welcome, <span id="who"></span> 👋</h2>
+    <h2>
+      Welcome,<br>
+      <span id="who"></span> 👋
+    </h2>
 
     <h2>ADMIN - ADD HYMN</h2>
 
     <input
       id="a_number"
       type="number"
-      placeholder="Number"
+      placeholder="Hymn Number (Optional)"
     >
 
     <input
       id="a_title"
-      placeholder="Title"
+      placeholder="Hymn Title"
     >
 
     <textarea
       id="a_lyrics"
-      rows="6"
-      placeholder="Lyrics..."
+      rows="8"
+      placeholder="Enter complete lyrics..."
     ></textarea>
 
     <button onclick="addHymn()">
       + ADD HYMN
     </button>
+
+    <p style="color:#c9a86a">
+      You can also delete hymns from the collection below.
+    </p>
 
     <button
       style="background:#000;color:#d4af37;border:1px solid #d4af37"
@@ -279,8 +418,49 @@ BLACK & GOLD EDITION
 <div class="admin-footer">
 
   <button onclick="toggleAdmin()">
-    🔐 ADMIN ACCESS
+    ADMIN ACCESS
   </button>
+
+</div>
+
+
+<!-- FULL SCREEN LYRICS VIEW -->
+
+<div
+  id="lyricsModal"
+  class="lyrics-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="lyricsTitle"
+>
+
+  <div class="lyrics-content">
+
+    <div class="lyrics-top">
+
+      <span>📖 SDA CHURCH HYMNAL</span>
+
+      <button
+        class="close-btn"
+        onclick="closeLyrics()"
+        aria-label="Close lyrics"
+      >
+        ✕
+      </button>
+
+    </div>
+
+    <div id="lyricsNumber"></div>
+
+    <h2 id="lyricsTitle"></h2>
+
+    <div id="lyricsText"></div>
+
+    <div class="lyrics-bottom">
+      BLACK & GOLD EDITION
+    </div>
+
+  </div>
 
 </div>
 
@@ -295,87 +475,113 @@ const SUPABASE_URL =
 const SUPABASE_KEY =
 "sb_publishable_ud7EgW48Ksl2Bb6LS5JilA_kRmPsn7W";
 
+// ADMIN EMAIL
+// Ito lang ang email na papayagang mag-admin sa interface.
+
+const ADMIN_EMAIL =
+"peter.piquero@icloud.com";
+
 const supabaseClient = supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
 
 let hymns = [];
-let currentUser = null;
+let isAdmin = false;
 
 
 // OPEN AND CLOSE ADMIN
 
-function toggleAdmin() {
+function toggleAdmin(){
 
   const admin = document.getElementById('admin');
 
-  admin.style.display =
-    admin.style.display === 'block'
-    ? 'none'
-    : 'block';
+  if(admin.style.display === 'block'){
+
+    admin.style.display = 'none';
+
+  }else{
+
+    admin.style.display = 'block';
+
+    admin.scrollIntoView({
+      behavior:'smooth',
+      block:'start'
+    });
+
+  }
+
+}
+
+
+// CHECK ADMIN SESSION
+
+async function checkSession(){
+
+  const {data,error} =
+    await supabaseClient.auth.getSession();
+
+  if(error || !data.session){
+
+    isAdmin = false;
+
+    updateAdminUI();
+
+    return;
+  }
+
+  const email =
+    data.session.user.email || '';
+
+  if(email.toLowerCase() === ADMIN_EMAIL.toLowerCase()){
+
+    isAdmin = true;
+
+    document.getElementById('who').innerText = email;
+
+  }else{
+
+    await supabaseClient.auth.signOut();
+
+    isAdmin = false;
+
+  }
+
+  updateAdminUI();
 
 }
 
 
 // UPDATE ADMIN DISPLAY
 
-function setAdminUI(user) {
-
-  currentUser = user;
+function updateAdminUI(){
 
   document.getElementById('loginBox').style.display =
-    user ? 'none' : 'block';
+    isAdmin ? 'none' : 'block';
 
   document.getElementById('addBox').style.display =
-    user ? 'block' : 'none';
-
-  document.getElementById('who').textContent =
-    user ? user.email : '';
+    isAdmin ? 'block' : 'none';
 
   render();
 
 }
 
 
-// CHECK EXISTING LOGIN SESSION
-
-async function checkSession() {
-
-  const { data, error } =
-    await supabaseClient.auth.getSession();
-
-  if (!error) {
-    setAdminUI(data.session?.user || null);
-  }
-
-  supabaseClient.auth.onAuthStateChange(
-    (event, session) => {
-
-      setAdminUI(session?.user || null);
-
-    }
-  );
-
-}
-
-
 // LOAD HYMNS
 
-async function load() {
+async function load(){
 
-  const { data, error } = await supabaseClient
+  const {data,error} = await supabaseClient
     .from('hymns')
     .select('*')
-    .order('number', { ascending: true });
+    .order('number',{ascending:true});
 
-  if (error) {
+  if(error){
 
     document.getElementById('list').innerText =
       'Error loading hymns: ' + error.message;
 
     return;
-
   }
 
   hymns = data || [];
@@ -387,33 +593,33 @@ async function load() {
 
 // SEARCH AND DISPLAY HYMNS
 
-function render() {
+function render(){
 
   const q = document.getElementById('search')
     .value.toLowerCase().trim();
 
-  const filtered = hymns.filter(h => {
+  const filtered = hymns.filter(h =>
 
-    return !q ||
+    !q ||
 
-      String(h.number || '').includes(q) ||
+    (h.title || '').toLowerCase().includes(q) ||
 
-      (h.title || '').toLowerCase().includes(q) ||
+    String(h.number || '').includes(q) ||
 
-      (h.lyrics || '').toLowerCase().includes(q);
+    (h.lyrics || '').toLowerCase().includes(q)
 
-  });
+  );
 
   const list = document.getElementById('list');
 
   list.innerHTML = '';
 
-  if (filtered.length === 0) {
+  if(filtered.length === 0){
 
-    list.innerHTML = '<p>Walay nakita.</p>';
+    list.innerHTML =
+      '<p style="color:#c9a86a">Walay nakita nga kanta.</p>';
 
     return;
-
   }
 
   filtered.forEach(h => {
@@ -431,37 +637,30 @@ function render() {
     const lyrics = document.createElement('p');
 
     lyrics.textContent =
-      (h.lyrics || '').substring(0, 90) + '...';
+      (h.lyrics || '').substring(0,100) + '...';
 
     card.appendChild(title);
+
     card.appendChild(lyrics);
 
-
-    // OPEN FULL HYMN
+    // OPEN FULL SCREEN LYRICS
 
     card.onclick = () => {
-
-      alert(
-        (h.number ? '#' + h.number + ' - ' : '') +
-        h.title + '\n\n' +
-        (h.lyrics || '')
-      );
-
+      openLyrics(h);
     };
-
 
     // DELETE BUTTON - ADMIN ONLY
 
-    if (currentUser) {
+    if(isAdmin){
 
-      const deleteButton =
+      const deleteBtn =
         document.createElement('button');
 
-      deleteButton.className = 'delete-button';
+      deleteBtn.className = 'delete-btn';
 
-      deleteButton.textContent = '🗑 DELETE HYMN';
+      deleteBtn.textContent = '🗑 DELETE HYMN';
 
-      deleteButton.onclick = (event) => {
+      deleteBtn.onclick = (event) => {
 
         event.stopPropagation();
 
@@ -469,7 +668,7 @@ function render() {
 
       };
 
-      card.appendChild(deleteButton);
+      card.appendChild(deleteBtn);
 
     }
 
@@ -480,9 +679,62 @@ function render() {
 }
 
 
+// OPEN LYRICS
+
+function openLyrics(h){
+
+  document.getElementById('lyricsNumber').textContent =
+    h.number ? 'HYMN NO. ' + h.number : 'SDA HYMN';
+
+  document.getElementById('lyricsTitle').textContent =
+    h.title || 'Untitled Hymn';
+
+  // textContent preserves the lyrics safely.
+  // white-space:pre-wrap keeps line breaks.
+
+  document.getElementById('lyricsText').textContent =
+    h.lyrics || 'No lyrics available.';
+
+  const modal =
+    document.getElementById('lyricsModal');
+
+  modal.style.display = 'block';
+
+  modal.scrollTop = 0;
+
+  document.body.style.overflow = 'hidden';
+
+}
+
+
+// CLOSE LYRICS
+
+function closeLyrics(){
+
+  document.getElementById('lyricsModal')
+    .style.display = 'none';
+
+  document.body.style.overflow = '';
+
+}
+
+
+// CLOSE WITH ESCAPE KEY
+
+document.addEventListener('keydown',function(e){
+
+  if(e.key === 'Escape'){
+
+    closeLyrics();
+
+  }
+
+});
+
+
 // ADMIN LOGIN
 
-async function doLogin() {
+async function doLogin(){
 
   const email =
     document.getElementById('a_email').value.trim();
@@ -497,43 +749,55 @@ async function doLogin() {
     document.getElementById('loginOk');
 
   msg.innerText = '';
+
   ok.innerText = '';
 
-  if (!email || !password) {
+  if(!email || !password){
 
     msg.innerText =
       'Please enter Email and Password.';
 
     return;
-
   }
 
-  const { data, error } =
-    await supabaseClient.auth.signInWithPassword({
-      email,
-      password
+  if(email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()){
+
+    msg.innerText =
+      'This email is not authorized as admin.';
+
+    return;
+  }
+
+  const {data,error} = await supabaseClient.auth
+    .signInWithPassword({
+      email:email,
+      password:password
     });
 
-  if (error) {
+  if(error){
 
     msg.innerText = error.message;
 
     return;
-
   }
 
-  setAdminUI(data.user);
+  isAdmin = true;
+
+  document.getElementById('who').innerText = email;
 
   document.getElementById('a_pass').value = '';
 
-  document.getElementById('admin').style.display = 'block';
+  updateAdminUI();
+
+  document.getElementById('msg').innerText =
+    'Welcome Admin! ✅';
 
 }
 
 
 // FORGOT PASSWORD
 
-async function doForgot() {
+async function doForgot(){
 
   const email =
     document.getElementById('a_email').value.trim();
@@ -545,25 +809,33 @@ async function doForgot() {
     document.getElementById('loginOk');
 
   msg.innerText = '';
+
   ok.innerText = '';
 
-  if (!email) {
+  if(!email){
 
     msg.innerText =
       'Please enter your Email first.';
 
     return;
-
   }
 
-  const { error } = await supabaseClient.auth
+  if(email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()){
+
+    msg.innerText =
+      'Email is not authorized.';
+
+    return;
+  }
+
+  const {error} = await supabaseClient.auth
     .resetPasswordForEmail(email);
 
-  if (error) {
+  if(error){
 
     msg.innerText = error.message;
 
-  } else {
+  }else{
 
     ok.innerText =
       'Password reset link sent! Check your email. 📩';
@@ -575,47 +847,36 @@ async function doForgot() {
 
 // ADMIN LOGOUT
 
-async function doLogout() {
+async function doLogout(){
 
-  const { error } =
-    await supabaseClient.auth.signOut();
+  await supabaseClient.auth.signOut();
 
-  if (error) {
-
-    document.getElementById('msg').innerText =
-      'Logout error: ' + error.message;
-
-    return;
-
-  }
-
-  setAdminUI(null);
+  isAdmin = false;
 
   document.getElementById('a_pass').value = '';
 
   document.getElementById('admin').style.display =
     'none';
 
+  updateAdminUI();
+
 }
 
 
 // ADD NEW HYMN
 
-async function addHymn() {
+async function addHymn(){
 
-  if (!currentUser) {
-
-    alert('Admin login required.');
+  if(!isAdmin){
 
     return;
-
   }
 
   const numberValue =
     document.getElementById('a_number').value;
 
   const number = numberValue
-    ? parseInt(numberValue, 10)
+    ? parseInt(numberValue,10)
     : null;
 
   const title =
@@ -624,20 +885,20 @@ async function addHymn() {
   const lyrics =
     document.getElementById('a_lyrics').value.trim();
 
-  const msg = document.getElementById('msg');
+  const msg =
+    document.getElementById('msg');
 
   msg.innerText = '';
 
-  if (!title || !lyrics) {
+  if(!title || !lyrics){
 
     msg.innerText =
       'Butangi ug Title ug Lyrics boss!';
 
     return;
-
   }
 
-  const { error } = await supabaseClient
+  const {error} = await supabaseClient
     .from('hymns')
     .insert([{
       number,
@@ -645,74 +906,70 @@ async function addHymn() {
       lyrics
     }]);
 
-  if (error) {
+  if(error){
 
     msg.innerText =
       'Error: ' + error.message;
 
-    return;
+  }else{
+
+    msg.innerText =
+      'Na-add na ang kanta! ✅';
+
+    document.getElementById('a_number').value = '';
+
+    document.getElementById('a_title').value = '';
+
+    document.getElementById('a_lyrics').value = '';
+
+    await load();
 
   }
-
-  msg.innerText =
-    'Na-add na boss! ✅';
-
-  document.getElementById('a_number').value = '';
-  document.getElementById('a_title').value = '';
-  document.getElementById('a_lyrics').value = '';
-
-  await load();
 
 }
 
 
 // DELETE HYMN
 
-async function deleteHymn(h) {
+async function deleteHymn(h){
 
-  if (!currentUser) {
-
-    alert('Admin login required.');
+  if(!isAdmin){
 
     return;
-
   }
 
-  if (h.id === undefined || h.id === null) {
+  if(!h.id){
 
-    alert(
-      'Walang ID ang hymn na ito. ' +
-      'Kailangan ng id column sa database.'
-    );
+    document.getElementById('msg').innerText =
+      'Missing hymn ID. Check your database table.';
 
     return;
-
   }
 
-  const confirmDelete = confirm(
-    'Sigurado ka bang gusto mong burahin ang hymn na ito?\n\n' +
-    (h.number ? '#' + h.number + ' - ' : '') +
-    h.title
+  const sure = window.confirm(
+    'Sigurado ka bang buburahin ang kanta na "' +
+    h.title + '"?'
   );
 
-  if (!confirmDelete) return;
-
-  const { error } = await supabaseClient
-    .from('hymns')
-    .delete()
-    .eq('id', h.id);
-
-  if (error) {
-
-    alert(
-      'Hindi na-delete: ' + error.message
-    );
+  if(!sure){
 
     return;
-
   }
 
-  alert('Hymn successfully deleted! 🗑');
+  const {error} = await supabaseClient
+    .from('hymns')
+    .delete()
+    .eq('id',h.id);
+
+  if(error){
+
+    alert('Hindi na-delete: ' + error.message);
+
+    return;
+  }
+
+  document.getElementById('msg').innerText =
+    'Na-delete na ang kanta! ✅';
 
   await load();
 
@@ -721,9 +978,15 @@ async function deleteHymn(h) {
 
 // START WEBSITE
 
-checkSession();
+async function startApp(){
 
-load();
+  await checkSession();
+
+  await load();
+
+}
+
+startApp();
 
 </script>
 
