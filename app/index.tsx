@@ -38,8 +38,8 @@ h2{color:#d4af37}
 
 <script>
 // !!! IMPORTANTE: ILISI NI SA IMONG DAAN NGA URL UG KEY !!!
-const SUPABASE_URL = "PASTE_IMONG_SUPABASE_URL_DINHI";
-const SUPABASE_KEY = "PASTE_IMONG_SUPABASE_ANON_KEY_DINHI";
+const SUPABASE_URL = "https://xlchqhhltaylyktiaypa.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ud7EgW48Ksl2Bb6LS5JilA_kRmPsn7W";
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let hymns = [];
