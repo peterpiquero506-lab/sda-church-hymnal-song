@@ -27,7 +27,31 @@ button{background:#d4af37;color:#000;border:none;padding:12px;border-radius:12px
 <!-- ADMIN - BALIK SA DATI, SAMA SA IMONG CODE -->
 <button onclick="document.getElementById('admin').style.display='block'">🔐 ADMIN ACCESS</button>
 <div id="admin" class="adminBox">
+<!-- LOGIN - BALIK SA DATI -->
+<div id="loginBox">
+<h2>🔐 ADMIN LOGIN</h2>
+<input id="a_email" type="email" placeholder="Email - ex: peter@gmail.com">
+<input id="a_user" placeholder="Username - ex: peter">
+<input id="a_pass" type="password" placeholder="Password">
+<button onclick="doLogin()">LOGIN</button>
+<button style="background:#000;color:#d4af37;border:1px solid #d4af37" onclick="doSignup()">CREATE ACCOUNT</button>
+<div onclick="doForgot()" style="color:#c9a86a;text-align:center;font-size:13px;cursor:pointer;margin-top:5px;text-decoration:underline">Forgot Password?</div>
+<p id="loginMsg" style="color:#ff6666"></p>
+<p id="loginOk" style="color:#7CFC00"></p>
+</div>
+
+<!-- ADD HYMN - TAGO, MO-GAWAS RA KUNG NAKA-LOGIN -->
+<div id="addBox" style="display:none">
+<h2>Welcome, <span id="who"></span> 👋</h2>
 <h2>ADMIN - ADD HYMN</h2>
+<input id="a_number" type="number" placeholder="Number - ex: 6">
+<input id="a_title" placeholder="Title - ex: Simbahon Nato">
+<textarea id="a_lyrics" rows="6" placeholder="Lyrics..."></textarea>
+<button onclick="addHymn()">+ ADD HYMN</button>
+<button style="background:#000;color:#d4af37;border:1px solid #d4af37" onclick="doLogout()">LOGOUT</button>
+<p id="msg" style="color:#c9a86a"></p>
+</div>
+</div>
 <input id="a_number" type="number" placeholder="Number - ex: 6">
 <input id="a_title" placeholder="Title - ex: Simbahon Nato">
 <textarea id="a_lyrics" rows="6" placeholder="Lyrics..."></textarea>
@@ -51,7 +75,37 @@ function render(){
     return `<div class="card" onclick="alert('${titleText}\\n\\n'+${JSON.stringify(h.lyrics)})"><b>${titleText}</b><p>${(h.lyrics||'').substring(0,60)}...</p></div>`
   }).join('')||'<p>Walay nakita.</p>';
 }
-async function addHymn(){
+async function doLogin(){
+  const email=document.getElementById('a_email').value;
+  const password=document.getElementById('a_pass').value;
+  const username=document.getElementById('a_user').value || email;
+  const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+  if(error){ document.getElementById('loginMsg').innerText=error.message; return; }
+  document.getElementById('loginBox').style.display='none';
+  document.getElementById('addBox').style.display='block';
+  document.getElementById('who').innerText=username;
+}
+async function doSignup(){
+  const email=document.getElementById('a_email').value;
+  const password=document.getElementById('a_pass').value;
+  const username=document.getElementById('a_user').value;
+  if(!email||!password){ document.getElementById('loginMsg').innerText='Butangi ug Email ug Password boss!'; return; }
+  const {data,error}=await supabaseClient.auth.signUp({email,password,options:{data:[STRIPPED]
+  if(error){ document.getElementById('loginMsg').innerText=error.message; }
+  else{ document.getElementById('loginOk').innerText='Account created! Check imong email para ma-confirm, unya LOGIN na! ✅'; }
+}
+async function doForgot(){
+  const email=document.getElementById('a_email').value;
+  if(!email){ document.getElementById('loginMsg').innerText='Butangi ug Email una boss!'; return; }
+  const {error}=await supabaseClient.auth.resetPasswordForEmail(email);
+  if(error){ document.getElementById('loginMsg').innerText=error.message; }
+  else{ document.getElementById('loginOk').innerText='Reset link na-send na sa '+email+'! Check imong inbox! 📩'; }
+}
+async function doLogout(){
+  await supabaseClient.auth.signOut();
+  document.getElementById('loginBox').style.display='block';
+  document.getElementById('addBox').style.display='none';
+}
   const number = parseInt(document.getElementById('a_number').value);
   const title = document.getElementById('a_title').value;
   const lyrics = document.getElementById('a_lyrics').value;
