@@ -21,13 +21,11 @@ button{background:#d4af37;color:#000;border:none;padding:12px;border-radius:12px
 <body>
 <h1>📖 SDA CHURCH<br>HYMNAL SONG</h1>
 <div class="sub">BLACK & GOLD EDITION</div>
-<input id="search" placeholder="Search hymn number, title or lyrics... ex: 6" oninput="render()">
+<input id="search" placeholder="Search hymn number or title... ex: 6" oninput="render()">
 <h2>HYMN COLLECTION</h2>
 <div id="list">Loading...</div>
-<!-- ADMIN - BALIK SA DATI, SAMA SA IMONG CODE -->
 <button onclick="document.getElementById('admin').style.display='block'">🔐 ADMIN ACCESS</button>
 <div id="admin" class="adminBox">
-<!-- LOGIN - BALIK SA DATI -->
 <div id="loginBox">
 <h2>🔐 ADMIN LOGIN</h2>
 <input id="a_email" type="email" placeholder="Email - ex: peter@gmail.com">
@@ -39,8 +37,6 @@ button{background:#d4af37;color:#000;border:none;padding:12px;border-radius:12px
 <p id="loginMsg" style="color:#ff6666"></p>
 <p id="loginOk" style="color:#7CFC00"></p>
 </div>
-
-<!-- ADD HYMN - TAGO, MO-GAWAS RA KUNG NAKA-LOGIN -->
 <div id="addBox" style="display:none">
 <h2>Welcome, <span id="who"></span> 👋</h2>
 <h2>ADMIN - ADD HYMN</h2>
@@ -52,15 +48,9 @@ button{background:#d4af37;color:#000;border:none;padding:12px;border-radius:12px
 <p id="msg" style="color:#c9a86a"></p>
 </div>
 </div>
-<input id="a_number" type="number" placeholder="Number - ex: 6">
-<input id="a_title" placeholder="Title - ex: Simbahon Nato">
-<textarea id="a_lyrics" rows="6" placeholder="Lyrics..."></textarea>
-<button onclick="addHymn()">+ ADD HYMN</button>
-<p id="msg" style="color:#c9a86a"></p>
-</div>
 <script>
-const SUPABASE_URL = "https://xlchqhhltaylyktiaypa.supabase.co";
-const SUPABASE_KEY = "sb_publishable_ud7EgW48Ksl2Bb6LS5JilA_kRmPsn7W";
+const SUPABASE_URL = "PASTE_IMONG_URL_DINHI";
+const SUPABASE_KEY = "PASTE_IMONG_KEY_DINHI";
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let hymns=[];
 async function load(){
@@ -69,7 +59,7 @@ async function load(){
 }
 function render(){
   const q=document.getElementById('search').value.toLowerCase().trim();
-  let f=hymns.filter(h=>!q||(h.title||'').toLowerCase().includes(q)||(h.lyrics||'').toLowerCase().includes(q)||String(h.number||'').includes(q));
+  let f=hymns.filter(h=>!q||(h.title||'').toLowerCase().includes(q)||String(h.number||'').includes(q));
   document.getElementById('list').innerHTML=f.map(h=>{
     const titleText = h.number ? `#${h.number} - ${h.title}` : `${h.title}`;
     return `<div class="card" onclick="alert('${titleText}\\n\\n'+${JSON.stringify(h.lyrics)})"><b>${titleText}</b><p>${(h.lyrics||'').substring(0,60)}...</p></div>`
@@ -106,6 +96,7 @@ async function doLogout(){
   document.getElementById('loginBox').style.display='block';
   document.getElementById('addBox').style.display='none';
 }
+async function addHymn(){
   const number = parseInt(document.getElementById('a_number').value);
   const title = document.getElementById('a_title').value;
   const lyrics = document.getElementById('a_lyrics').value;
