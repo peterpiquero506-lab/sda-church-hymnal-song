@@ -9,11 +9,13 @@
 body{background:#000;color:#fff;font-family:Arial;padding:16px;margin:0}
 h1{color:#d4af37;text-align:center;margin:0;font-size:28px}
 .sub{color:#c9a86a;text-align:center;letter-spacing:3px;font-size:12px;margin-bottom:15px}
-input{width:100%;box-sizing:border-box;background:#1a1a1a;color:#fff;border:1px solid #d4af37;border-radius:12px;padding:12px;margin-bottom:12px}
+input,textarea{width:100%;box-sizing:border-box;background:#1a1a1a;color:#fff;border:1px solid #d4af37;border-radius:12px;padding:12px;margin-bottom:12px}
 h2{color:#d4af37}
 .card{background:#1a1a1a;padding:14px;border-radius:12px;margin-bottom:10px;cursor:pointer}
 .card b{font-size:18px;color:#fff}
 .card p{color:#c9a86a;margin:4px 0 0}
+button{background:#d4af37;color:#000;border:none;padding:12px;border-radius:12px;font-weight:bold;width:100%;margin-bottom:10px}
+.adminBox{border:1px solid #d4af37;border-radius:12px;padding:14px;margin-top:20px;display:none}
 </style>
 </head>
 <body>
@@ -22,6 +24,19 @@ h2{color:#d4af37}
 <input id="search" placeholder="Search hymn number, title or lyrics... ex: 6" oninput="render()">
 <h2>HYMN COLLECTION</h2>
 <div id="list">Loading...</div>
+
+<!-- ADMIN - NIBALIK NA BOSS! -->
+<button onclick="document.getElementById('admin').style.display='block'">🔐 ADMIN ACCESS</button>
+
+<div id="admin" class="adminBox">
+<h2>ADMIN - ADD HYMN</h2>
+<input id="a_number" type="number" placeholder="Number - ex: 6">
+<input id="a_title" placeholder="Title - ex: Simbahon Nato">
+<textarea id="a_lyrics" rows="6" placeholder="Lyrics..."></textarea>
+<button onclick="addHymn()">+ ADD HYMN</button>
+<p id="msg" style="color:#c9a86a"></p>
+</div>
+
 <script>
 const SUPABASE_URL = "https://xlchqhhltaylyktiaypa.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ud7EgW48Ksl2Bb6LS5JilA_kRmPsn7W";
@@ -34,7 +49,19 @@ async function load(){
 function render(){
   const q=document.getElementById('search').value.toLowerCase().trim();
   let f=hymns.filter(h=>!q||(h.title||'').toLowerCase().includes(q)||(h.lyrics||'').toLowerCase().includes(q)||String(h.number||'').includes(q));
-  document.getElementById('list').innerHTML=f.map(h=>`<div class="card" onclick="alert('#${h.number} - ${h.title}\\n\\n'+${JSON.stringify(h.lyrics)})"><b>#${h.number} - ${h.title}</b><p>${(h.lyrics||'').substring(0,60)}...</p></div>`).join('')||'<p>Walay nakita.</p>';
+  document.getElementById('list').innerHTML=f.map(h=>{
+    const titleText = h.number ? `#${h.number} - ${h.title}` : `${h.title}`;
+    return `<div class="card" onclick="alert('${titleText}\\n\\n'+${JSON.stringify(h.lyrics)})"><b>${titleText}</b><p>${(h.lyrics||'').substring(0,60)}...</p></div>`
+  }).join('')||'<p>Walay nakita.</p>';
+}
+async function addHymn(){
+  const number = parseInt(document.getElementById('a_number').value);
+  const title = document.getElementById('a_title').value;
+  const lyrics = document.getElementById('a_lyrics').value;
+  if(!title||!lyrics){ document.getElementById('msg').innerText='Butangi ug Title ug Lyrics boss!'; return; }
+  const {error} = await supabaseClient.from('hymns').insert([{number,title,lyrics}]);
+  if(error){ document.getElementById('msg').innerText='Error: '+error.message; }
+  else{ document.getElementById('msg').innerText='Na-add na boss! ✅'; load(); }
 }
 load();
 </script>
